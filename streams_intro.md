@@ -100,3 +100,5 @@ implicit val materializer = ActorMaterializer()
 - `NotUsed` indicates that the materialized value is not important in this stage.
 - Exception to this are Sinks where we may actually be interested in the resulting value.
  
+## Exercise
+![Exercise](images/exercise-00.png)
