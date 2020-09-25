@@ -143,7 +143,7 @@ val connections: Source[IncomingCOnnection, Future[ServerBinding]] =
 ## Sources from Java streams
 ```scala
 val source: Source[ByteString, Future[IOResult]] = 
-      StreamConverters.romInputStream{ () =>
+      StreamConverters.fromInputStream{ () =>
         new FileInputStream("myFile.txt")
       }
 ```
