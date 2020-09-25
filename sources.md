@@ -85,3 +85,71 @@ val source: Source[Int, NotUsed] = Source.cycle{
 - cycle
     - Similar to fromIterator, but the iterator is infinitely repeated.
     - When `hasNext` returns false, the iterator is recreated and consumed again. 
+
+## Stateful Sources
+```scala
+val countTo100: Source[Int, NotUsed] = Source.unfold(0){
+  case value if value <= 100 => Some((value+1, value))
+  case _ => None
+}
+```
+- unfold 
+    - Uses an initial value and a transformation function
+    - The transformation function returns an Option of a tuple containing the value of next iteration, and the value to _push_
+    - _Completes_ when the transformation function returns None
+- unfoldAsync
+    - Similar to unfold, but the function returns a Future of an Option 
+    
+## Sources from Actors
+```scala
+case class Message(value: String)
+val source: Source[Message, ActorRef] = 
+    Source.actorRef[Message](
+      bufferSize = 10
+      overflowStrategy = OverflowStrategy.dropNew  
+    )
+```
+- actorRef
+    - Creates a Source that is materialized as an ActorRef
+    - Messages sent to the ActorRef will be _pushed_ to the stream or buffered until there is _demand_.
+    - _Completes_ by sending the actor `akka.actor.Status.Success` or `akka.actor.PoisonPill`.
+    - bufferSize - Determines the maximum capacity of the buffer.
+    - overflowStrategy - Determines what to do if the buffer overflows
+
+## Sources from File
+```scala
+val byteSource: Source[ByteString, Future[IOResult]] = 
+    FileIO.fromPath(
+      Paths.get("src/main/resources/logfile.txt"),
+      chunkSize = 1024
+    )
+```
+- FileIO.fromPath
+    - Creates a Source of ByteString from a file using thread-pool backed dispatcher dedicated for FileIO
+    - Pulls data from the file and _pushes_ it downstream whenever there is _demand_
+    - _Completes_ when the end of the file is reached
+    - Use the Framing API and a decoder to parse ByteStrings into lines of text 
+    
+## Sources from TCP connections
+```scala
+val connections: Source[IncomingCOnnection, Future[ServerBinding]] = 
+      Tcp().bind("127.0.0.1", 8888)
+```
+- Tcp().bind
+    - Create a source from TCP Connection
+    - Each time a client connects, a new Connection will be emitted to the stream.
+    - Connection can be processed by attaching a Flow to the Connection.
+    
+## Sources from Java streams
+```scala
+val source: Source[ByteString, Future[IOResult]] = 
+      StreamConverters.romInputStream{ () =>
+        new FileInputStream("myFile.txt")
+      }
+```
+- StreamConverters.fromInputStream
+    - Creates a Source from Java Input Stream
+    - Pulls data from the input stream and _pushes_ it downstream when there is demand.
+    - _Completes_ if the input stream completes.
+    - StreamConverters provide a variety of Sources that will allow interop with Java IO.
+    
