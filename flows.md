@@ -1,7 +1,7 @@
 # Flows
 
 ![Flow](images/flow.png)
-- A flow is a graph stage with a single input and singl output.
+- A flow is a graph stage with a single input and single output.
 - Used to move data from a Source into a Sink, manipulating that data in some way (transforming, filtering etc)
 - A flow acts as both a Source and a Sink, obeying the rules for both.
 - Defined as `Flow[-In, +Out, +Mat]`
@@ -125,7 +125,7 @@ val double: Flow[Int, Int, NotUsed] =
     Flow[Int].flatMapConcat(i => Source(Iterable(i, i)))
 
 val double: Flow[Int, Int, NotUsed] =
-    Flow[Int].flatMaoMerge(
+    Flow[Int].flatMapMerge(
       breadth = 2,
       i => Source(Iterable(i, i))
     )
