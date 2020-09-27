@@ -16,7 +16,7 @@
 ![Fan In](images/fan_in.png)
 - Merge[In] - (N inputs, 1 output) randomly selects from inputs and pushes to a single output.
 - MergePreferred[In] - (N inputs, 1 output) similar to Merge, but one input is given higher priority over all others.
-- ZipWith[A, B, ..., Out] - (N inputs, 1 output) Uses a function to take one element from eeach input and convert them all into a single output.
+- ZipWith[A, B, ..., Out] - (N inputs, 1 output) Uses a function to take one element from each input and convert them all into a single output.
 - Zip[A, B] - (2 inputs, 1 output) Zips two streams of A and B into a single stream of Tuple2[A, B]
 - Concat[A] - (2 inputs, 1 output) concatenates two streams. Consumes one completely before the other.
 
@@ -37,8 +37,8 @@ RunnableGraph.fromGraph(GraphDSL.create() {
     val merge = builder.add(Merge[Int](2))
     val f1, f2, f3, f4 = Flow[Int].map(_ + 10)
 
-    source -> f1 -> bcast -> f2 -> merge -> f4 -> sink
-                    bcast -> f3 -> merge
+    source ~> f1 ~> bcast ~> f2 ~> merge ~> f4 ~> sink
+                    bcast ~> f3 ~> merge
     ClosedShape
 }).run()
 ```
@@ -53,8 +53,8 @@ val source: Source[Int,NotUsed] = Source.fromGraph(
       val source1, source2 = Source(1 to 10)
       val merge = builder.add(Merge[Int](2))
 
-      source1 -> merge
-      source2 -> merge
+      source1 ~> merge
+      source2 ~> merge
 
       SourceShape(merge.out)
   }
@@ -93,7 +93,7 @@ val dualPortFanIn = GraphDSL.create() {
 ## Simplified Graph API
 ```scala
 val source1, source2 = Source(1 to 10)
-val sink1, sink2 - Sink.foreach(println)
+val sink1, sink2 = Sink.foreach(println)
 
 val mergedSource: Source[Int, NotUsed] = 
     Source.combine(source1, source2)(Merge[Int](_))
