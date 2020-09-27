@@ -1,6 +1,6 @@
 # Fault Tolerance
 ```scala
-implicit val materializer = ActorMAterializer(
+implicit val materializer = ActorMaterializer(
   ActorMaterializerSettings(system)
       .withSupervsionStrategy(decider)
 )
