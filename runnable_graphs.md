@@ -9,7 +9,7 @@
 ## Building Runnable Graphs
 ```scala
 val mat: NotUsed = Source(1 to 10)
-    .via(Flow[Int.map(_ * 2)])
+    .via(Flow[Int].map(_ * 2))
     .to(Sink.foreach(println))
     .run()
 ``` 
